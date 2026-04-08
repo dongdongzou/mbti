@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双人 MBTI 100 题生活性格测试</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --good: #059669;
+      --warn: #d97706;
+      --shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #f7f9fc 0%, #edf3fb 100%);
+      color: var(--text);
+    }
+    .container {
+      width: min(1100px, calc(100% - 24px));
+      margin: 24px auto 48px;
+    }
+    .hero, .card {
+      background: var(--card);
+      border: 1px solid rgba(229, 231, 235, 0.8);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      padding: 28px;
+      margin-bottom: 18px;
+      background: radial-gradient(circle at top right, #eff6ff 0%, #ffffff 38%, #ffffff 100%);
+    }
+    h1, h2, h3 { margin: 0; }
+    h1 { font-size: clamp(26px, 3vw, 36px); line-height: 1.15; }
+    h2 { font-size: 22px; margin-bottom: 10px; }
+    h3 { font-size: 18px; }
+    p { line-height: 1.65; }
+    .muted { color: var(--muted); }
+    .row { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .card { padding: 20px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #f3f4f6;
+      color: #374151;
+      margin: 4px 6px 0 0;
+    }
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      background: var(--primary);
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.02); }
+    .btn.secondary { background: #111827; }
+    .btn.soft { background: #eef2ff; color: #4338ca; }
+    .btn.ghost { background: #f3f4f6; color: #111827; }
+    .btn.warn { background: #f59e0b; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .field { margin-bottom: 14px; }
+    .small { font-size: 13px; color: var(--muted); }
+    .progress-wrap {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(255,255,255,.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(229,231,235,.9);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .progress-bar {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar > div {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb 0%, #7c3aed 100%);
+      width: 0%;
+      transition: width .25s ease;
+    }
+    .question {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .q-head {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .q-index {
+      min-width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .q-text { font-size: 16px; line-height: 1.5; }
+    .scale {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .scale label {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: .2s ease;
+      background: #fafafa;
+    }
+    .scale input { display: none; }
+    .scale input:checked + span {
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+    .scale label.active {
+      border-color: #93c5fd;
+      background: #eff6ff;
+      box-shadow: 0 0 0 1px rgba(147,197,253,0.4) inset;
+    }
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: #111827;
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .dim {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+    }
+    .dim-bar {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+    .dim-bar .left, .dim-bar .right {
+      position: absolute;
+      top: 0;
+      height: 100%;
+    }
+    .dim-bar .left { left: 0; background: #60a5fa; }
+    .dim-bar .right { right: 0; background: #a78bfa; }
+    .flex { display: flex; align-items: center; gap: 10px; }
+    .space { justify-content: space-between; }
+    .report-section { margin-bottom: 16px; }
+    .report-section ul { margin-top: 8px; padding-left: 18px; }
+    .saved-item {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .compare-box {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .table-like { width: 100%; border-collapse: collapse; }
+    .table-like th, .table-like td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      vertical-align: top;
+    }
+    .notice {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .hidden { display: none !important; }
+    .center { text-align: center; }
+    @media (max-width: 900px) {
+      .row, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .scale { grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="tag">100 题 · 双人可测 · 详细报告 · 关系对照</div>
+      <h1>生活型 MBTI 双人测试网页</h1>
+      <p class="muted">这份测试不是照抄经典 MBTI 题库，而是按照你们这种更贴近真实生活、关系节奏、压力处理、表达方式、自由感与责任感冲突的语境重写的 100 道题。更适合用来做日常性格与关系风格复盘。</p>
+      <div class="actions">
+        <button class="btn" onclick="startTest()">开始测试</button>
+        <button class="btn soft" onclick="showSaved()">查看已保存结果</button>
+        <button class="btn ghost" onclick="loadFromHash()">读取结果链接</button>
+      </div>
+    </div>
+
+    <div id="setupView" class="row">
+      <div class="card">
+        <h2>测试说明</h2>
+        <p>答题方式为 1 到 5 分量表：</p>
+        <div class="grid-3">
+          <div class="pill">1 = 非常不符合</div>
+          <div class="pill">2 = 比较不符合</div>
+          <div class="pill">3 = 不确定 / 一半一半</div>
+          <div class="pill">4 = 比较符合</div>
+          <div class="pill">5 = 非常符合</div>
+        </div>
+        <p>测试会输出：</p>
+        <ul>
+          <li>四个维度的倾向强度：E/I、S/N、T/F、J/P</li>
+          <li>16 型人格结果</li>
+          <li>详细生活风格报告</li>
+          <li>关系中的互动风格、压力下的表现、成长建议</li>
+          <li>如果保存两份以上结果，可做双人对照</li>
+        </ul>
+        <div class="notice">
+          这不是临床诊断，也不是绝对人格结论。它更像一份高可读性的自我观察工具。若出现情绪低落、麻木、长期疲惫、强烈无望感等状况，建议同时考虑睡眠、生活压力、工作环境、关系状态与专业支持，不要只用 MBTI 解释一切。
+        </div>
+      </div>
+      <div class="card">
+        <h2>开始前设置</h2>
+        <div class="field">
+          <label for="personName">测试者名称</label>
+          <input id="personName" placeholder="例如：我 / 她 / 芊芊 / A / B" />
+        </div>
+        <div class="field">
+          <label for="personTag">备注（可选）</label>
+          <input id="personTag" placeholder="例如：第一次测 / 旅行后状态 / 4月复测" />
+        </div>
+        <div class="field">
+          <label>题目风格说明</label>
+          <div class="small">题目会更多覆盖：社交充电、延迟回应、现实与理想、轻重关系承受力、独处需求、压力下的动作、表达习惯、规划与拖延等。</div>
+        </div>
+        <button class="btn" onclick="startTest()">进入 100 题测试</button>
+      </div>
+    </div>
+
+    <div id="testView" class="hidden">
+      <div class="progress-wrap">
+        <div class="flex space">
+          <div>
+            <strong id="progressText">已完成 0 / 100</strong>
+            <div class="small" id="progressSub">请按直觉作答，不要过度美化自己。</div>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" onclick="saveDraft()">保存草稿</button>
+            <button class="btn secondary" onclick="finishTest()">生成结果</button>
+          </div>
+        </div>
+        <div class="progress-bar" style="margin-top:10px;"><div id="progressBar"></div></div>
+      </div>
+      <div id="questionsContainer"></div>
+      <div class="card center">
+        <button class="btn secondary" onclick="finishTest()">我已答完，生成结果</button>
+      </div>
+    </div>
+
+    <div id="resultView" class="hidden">
+      <div class="card">
+        <div class="result-header">
+          <div>
+            <div class="tag" id="resultNameTag">结果</div>
+            <div class="type-badge" id="typeBadge">INTP</div>
+            <p class="muted" id="typeSubtitle" style="margin-top:10px;">类型说明</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="saveCurrentResult()">保存当前结果</button>
+            <button class="btn soft" onclick="copyResultLink()">复制结果链接</button>
+            <button class="btn ghost" onclick="restartTest()">重新测试</button>
+          </div>
+        </div>
+        <div id="dimensionWrap"></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:18px;">
+        <div class="card" id="reportMain"></div>
+        <div class="card" id="reportGrowth"></div>
+      </div>
+
+      <div class="card" style="margin-top:18px;" id="compareArea">
+        <h2>双人对照</h2>
+        <p class="muted">先各自完成测试并保存结果。保存满两份后，这里会自动出现对照分析。</p>
+        <div id="compareContent" class="small">当前可对照结果不足 2 份。</div>
+      </div>
+    </div>
+
+    <div id="savedView" class="hidden card">
+      <div class="flex space" style="margin-bottom:12px;">
+        <div>
+          <h2>已保存结果</h2>
+          <p class="muted" style="margin:6px 0 0;">你可以查看、导出、做双人对照，也可以删除旧记录。</p>
+        </div>
+        <div class="actions">
+          <button class="btn ghost" onclick="backHome()">返回首页</button>
+          <button class="btn warn" onclick="clearAllSaved()">清空全部</button>
+        </div>
+      </div>
+      <div id="savedList"></div>
+    </div>
+  </div>
+
+  <script>
+    const typeDescriptions = {
+      INTP: { title: '理性探索者', subtitle: '独立思考、结构分析、重逻辑也重空间', relation: '在关系里需要足够的自由度和思考空间。喜欢真实而不过度粘连的连接，遇到压力时容易先退后想。', stress: '压力大时会延迟、抽离、拖着不处理，或者把事情全部放进脑内反复打转。', growth: '把“先想清楚再说”升级成“先说一点再一起想”，会让关系和生活都轻很多。'},
+      INTJ: { title: '战略规划者', subtitle: '目标感、框架感、强内驱', relation: '在关系中重长期匹配和价值观一致，不太喜欢低效率消耗。', stress: '在失控或混乱中更容易变硬、变冷、变得只看结果。', growth: '允许不完美过程，并适当表达脆弱，会更容易被理解。'},
+      INFJ: { title: '深层共情者', subtitle: '敏感、洞察、理想感强', relation: '很看重深度连接与被理解，容易为关系付出很多。', stress: '压力大时容易内耗、隐忍、突然断电。', growth: '学会把感觉说早一点，而不是忍到最后一下冷掉。'},
+      INFP: { title: '价值感守护者', subtitle: '真诚、理想、内在体验强', relation: '看重真心与精神同频，喜欢不被定义的关系空间。', stress: '容易躲进自己的世界，用独处来回血。', growth: '把理想拆成具体行动，会减少很多无力感。'},
+      ISTP: { title: '冷静行动者', subtitle: '独立、务实、喜欢直接上手', relation: '在关系中更靠行动而不是长篇表达。', stress: '容易消失、延后、靠自己扛。', growth: '适当给对方一点状态说明，会让关系更轻松。'},
+      ISTJ: { title: '稳定执行者', subtitle: '可靠、克制、秩序感强', relation: '重承诺、重责任、重稳定。', stress: '容易因为失序和不确定而僵硬。', growth: '允许生活与关系中出现一点弹性。'},
+      ISFJ: { title: '温和守护者', subtitle: '照顾、细腻、重关系', relation: '很会照顾别人，容易承担过多。', stress: '可能因为怕麻烦别人而把自己憋住。', growth: '先照顾好自己，再照顾关系。'},
+      ISFP: { title: '感受型旅人', subtitle: '当下感、美感、自由度高', relation: '重感觉、重氛围、讨厌被过度定义。', stress: '容易因为现实压迫而抽离。', growth: '把“想离开”慢慢变成“先做哪一步”。'},
+      ENTP: { title: '灵感挑战者', subtitle: '点子多、反应快、喜欢变化', relation: '喜欢有趣、轻松、有火花的连接。', stress: '容易分心、拖延、嘴上很多动作偏慢。', growth: '建立一些稳定结构，能让优势更落地。'},
+      ENTJ: { title: '目标推进者', subtitle: '决策、组织、推进力强', relation: '重效率和方向，不喜欢反复消耗。', stress: '容易变控制、变急、只看推进。', growth: '给情绪留一点空间。'},
+      ENFJ: { title: '关系引导者', subtitle: '热情、能量高、善于带动人', relation: '在关系中会主动给温度、拉气氛、托底。', stress: '容易过度承担别人情绪。', growth: '别把每个人都当成自己要救的对象。'},
+      ENFP: { title: '热情连接者', subtitle: '活跃、开放、感受与想法都很多', relation: '喜欢有火花、有成长感的关系。', stress: '容易在情绪和选择太多时飘。', growth: '建立一点秩序感，能减少自耗。'},
+      ESTP: { title: '即时行动派', subtitle: '直接、外放、靠实感推动', relation: '喜欢轻松真实、不太绕的互动。', stress: '可能在压力里更冲、更逃避思考。', growth: '遇到重要问题时，给自己一点停顿。'},
+      ESTJ: { title: '现实组织者', subtitle: '执行、负责、结果导向', relation: '会下意识推动事情落地。', stress: '容易觉得别人太慢、太乱。', growth: '理解不同节奏，不等于降低标准。'},
+      ESFJ: { title: '关系维护者', subtitle: '热心、在场、重氛围', relation: '很在意关系中的回应、礼貌和温度。', stress: '容易因为别人冷淡而多想。', growth: '别把别人的状态都归因到自己身上。'},
+      ESFP: { title: '当下体验者', subtitle: '活力、感官、热爱现场感', relation: '喜欢一起活在当下的关系。', stress: '容易躲开沉重和复杂。', growth: '在快乐之外，练习一点稳定和持续。'}
+    };
+
+    const questions = [
+      // EI 25
+      {text:'比起立刻表达，我更习惯先自己想清楚再说。', dim:'EI', side:'I'},
+      {text:'参加完热闹聚会后，我通常需要独处一会儿才能恢复。', dim:'EI', side:'I'},
+      {text:'在陌生场合里，我经常会主动开启话题。', dim:'EI', side:'E'},
+      {text:'心情不好时，我更想一个人消化，而不是马上找人聊。', dim:'EI', side:'I'},
+      {text:'我经常边说边想，聊着聊着才更知道自己真正想说什么。', dim:'EI', side:'E'},
+      {text:'和不熟的人连续社交，对我来说通常比较耗电。', dim:'EI', side:'I'},
+      {text:'气氛沉闷的时候，我会下意识想把场子带热一点。', dim:'EI', side:'E'},
+      {text:'我更喜欢一对一深聊，而不是很多人一起热闹。', dim:'EI', side:'I'},
+      {text:'有开心或兴奋的事时，我通常会第一时间分享出去。', dim:'EI', side:'E'},
+      {text:'休息日如果没有安排，我更想独处而不是约局。', dim:'EI', side:'I'},
+      {text:'我在群体里通常会比较有存在感。', dim:'EI', side:'E'},
+      {text:'新环境里我通常会先观察，而不是立刻融进去。', dim:'EI', side:'I'},
+      {text:'我常常是聊天的发起者。', dim:'EI', side:'E'},
+      {text:'一整天都在外面活动后，晚上我往往更想安静待着。', dim:'EI', side:'I'},
+      {text:'我不太怕当众表达或被多人注意。', dim:'EI', side:'E'},
+      {text:'别人常说我慢热。', dim:'EI', side:'I'},
+      {text:'即使状态一般，我也能通过社交把自己提起来一些。', dim:'EI', side:'E'},
+      {text:'关系里遇到问题时，我更偏向先自己理顺，再决定要不要说。', dim:'EI', side:'I'},
+      {text:'我乐于把自己的日常发给别人看。', dim:'EI', side:'E'},
+      {text:'如果连续几天都要高强度社交，我会明显感到能量下降。', dim:'EI', side:'I'},
+      {text:'我通常不排斥临时加入别人正在进行的聊天。', dim:'EI', side:'E'},
+      {text:'我很多真实想法，往往更适合慢慢说，而不是立刻说。', dim:'EI', side:'I'},
+      {text:'我倾向通过互动来确认自己的感觉，而不是只在脑内想。', dim:'EI', side:'E'},
+      {text:'当别人追问我近况时，我有时会下意识想简单带过。', dim:'EI', side:'I'},
+      {text:'在新的圈子里，我并不介意主动让别人注意到我。', dim:'EI', side:'E'},
+
+      // SN 25
+      {text:'做决定时，我通常先看现实条件和具体成本。', dim:'SN', side:'S'},
+      {text:'一张照片或一个场景，常常会让我联想到更深的意义或故事。', dim:'SN', side:'N'},
+      {text:'我更信具体经验，而不是“感觉应该是这样”。', dim:'SN', side:'S'},
+      {text:'我很容易被“另一种可能的人生”吸引。', dim:'SN', side:'N'},
+      {text:'出门前我会习惯确认天气、时间、衣服、路线这些细节。', dim:'SN', side:'S'},
+      {text:'别人只说一点点，我常常就会读出很多潜台词。', dim:'SN', side:'N'},
+      {text:'我做计划时会先想“眼下可不可行”。', dim:'SN', side:'S'},
+      {text:'我很喜欢隐喻、象征、抽象主题、性格结构这类东西。', dim:'SN', side:'N'},
+      {text:'面对新环境时，我会先注意厕所、出口、交通、动线这些具体信息。', dim:'SN', side:'S'},
+      {text:'讨论问题时，我经常会从眼前的事跳到更远的层面。', dim:'SN', side:'N'},
+      {text:'我通常更喜欢熟悉有效的方法，而不是一上来就尝试新办法。', dim:'SN', side:'S'},
+      {text:'我经常会把零散事件自动串成一个完整故事。', dim:'SN', side:'N'},
+      {text:'别人讲一件事时，我经常会追问具体细节。', dim:'SN', side:'S'},
+      {text:'我常常在心里想象“如果换一种活法会怎样”。', dim:'SN', side:'N'},
+      {text:'我更习惯先把事情做完，再考虑意义或延伸。', dim:'SN', side:'S'},
+      {text:'气氛感、意境感、美感，常常会比事实本身更打动我。', dim:'SN', side:'N'},
+      {text:'我喜欢把大目标拆成小步骤。', dim:'SN', side:'S'},
+      {text:'我对趋势、模式、关系结构的变化特别敏感。', dim:'SN', side:'N'},
+      {text:'我更在意“现在能不能用”，而不是“未来会不会更好”。', dim:'SN', side:'S'},
+      {text:'我有时会觉得现实之外还有一个更适合自己的版本。', dim:'SN', side:'N'},
+      {text:'我做事时偏好看得见摸得着的进展。', dim:'SN', side:'S'},
+      {text:'模糊、不确定、尚未成形的东西，常会让我感到有吸引力。', dim:'SN', side:'N'},
+      {text:'我更容易记住具体发生了什么，而不是那件事带给我的感觉。', dim:'SN', side:'S'},
+      {text:'我常常会在普通生活里看见一些更大的隐喻或提醒。', dim:'SN', side:'N'},
+      {text:'相比“想象的远方”，我通常更先处理眼前的现实。', dim:'SN', side:'S'},
+
+      // TF 25
+      {text:'做决定时，我通常更先看是否合理，而不是谁会更难受。', dim:'TF', side:'T'},
+      {text:'我很怕自己一句话伤到别人。', dim:'TF', side:'F'},
+      {text:'吵架时，我会很在意谁的逻辑更站得住。', dim:'TF', side:'T'},
+      {text:'别人情绪低落时，我容易因为心疼而改变自己的决定。', dim:'TF', side:'F'},
+      {text:'别人来倾诉时，我通常会先想到“怎么解决”。', dim:'TF', side:'T'},
+      {text:'我比起对错，更在意关系里有没有照顾到人。', dim:'TF', side:'F'},
+      {text:'即使是喜欢的人，如果对方做法有问题，我也会想指出来。', dim:'TF', side:'T'},
+      {text:'一句真诚的谢谢，常常很容易让我心软。', dim:'TF', side:'F'},
+      {text:'我比较认同“公平”比“偏心照顾”更重要。', dim:'TF', side:'T'},
+      {text:'我很容易站在对方的角度替他/她想很多。', dim:'TF', side:'F'},
+      {text:'面对冲突时，我更想把理讲清楚。', dim:'TF', side:'T'},
+      {text:'我经常会为了避免别人失望而勉强自己。', dim:'TF', side:'F'},
+      {text:'我可以把“喜欢一个人”和“判断一个问题”尽量分开。', dim:'TF', side:'T'},
+      {text:'我比起被说服，更需要先被理解。', dim:'TF', side:'F'},
+      {text:'遇到复杂事情时，我会先算谁承担的成本更大。', dim:'TF', side:'T'},
+      {text:'我常常会替别人合理化，怕自己对他/她太苛刻。', dim:'TF', side:'F'},
+      {text:'很多时候我宁愿说实话，也不太想说场面话。', dim:'TF', side:'T'},
+      {text:'关系里如果有人明显委屈，我会很难完全站在规则那边。', dim:'TF', side:'F'},
+      {text:'面对情绪激动的人，我常会先抽离出来看问题。', dim:'TF', side:'T'},
+      {text:'我很难彻底拒绝别人，因为会有内疚感。', dim:'TF', side:'F'},
+      {text:'我更相信原则一致，而不是因人而异。', dim:'TF', side:'T'},
+      {text:'我经常会因为看见别人不容易，而对对方更软一点。', dim:'TF', side:'F'},
+      {text:'我做决定时会尽量把个人偏爱压下去。', dim:'TF', side:'T'},
+      {text:'被误解会比被说我不够聪明更让我难受。', dim:'TF', side:'F'},
+      {text:'我很容易把“理解别人”做成一种习惯。', dim:'TF', side:'F'},
+
+      // JP 25
+      {text:'我喜欢先确定计划和时间，心里会比较踏实。', dim:'JP', side:'J'},
+      {text:'我常会等状态到了再处理事情。', dim:'JP', side:'P'},
+      {text:'微信里有未回消息，会在我心里挂着。', dim:'JP', side:'J'},
+      {text:'我旅行更喜欢边走边看，而不是早早排满。', dim:'JP', side:'P'},
+      {text:'事情拖着不定，会明显消耗我。', dim:'JP', side:'J'},
+      {text:'我经常把重要事情拖到最后。', dim:'JP', side:'P'},
+      {text:'我喜欢把生活物品、行程、事项整理得清清楚楚。', dim:'JP', side:'J'},
+      {text:'灵感到了再做，通常比硬做更有效率。', dim:'JP', side:'P'},
+      {text:'我更喜欢先完成，再优化。', dim:'JP', side:'J'},
+      {text:'我很容易因为选择太多而迟迟不动。', dim:'JP', side:'P'},
+      {text:'提前订票、预约、安排，会让我更安心。', dim:'JP', side:'J'},
+      {text:'我不太喜欢把行程定得太死。', dim:'JP', side:'P'},
+      {text:'一旦决定了，我通常会持续推进。', dim:'JP', side:'J'},
+      {text:'压力一大时，我容易消失、拖延、延后处理。', dim:'JP', side:'P'},
+      {text:'我更享受“收尾完成”的感觉。', dim:'JP', side:'J'},
+      {text:'我经常口头想很多，但现实动作偏慢。', dim:'JP', side:'P'},
+      {text:'我喜欢知道接下来一周大概怎么过。', dim:'JP', side:'J'},
+      {text:'我不喜欢被日程表绑得太紧。', dim:'JP', side:'P'},
+      {text:'我会主动给生活搭框架。', dim:'JP', side:'J'},
+      {text:'我常常等“想好了”才开始。', dim:'JP', side:'P'},
+      {text:'我对秩序感要求比较高。', dim:'JP', side:'J'},
+      {text:'截止日期常常才能逼我真正动起来。', dim:'JP', side:'P'},
+      {text:'我做决定更偏向“定下来”，而不是一直保留余地。', dim:'JP', side:'J'},
+      {text:'我更喜欢先试试看，再边做边修正。', dim:'JP', side:'P'},
+      {text:'我希望重要关系里也能有一点稳定秩序。', dim:'JP', side:'J'}
+    ];
+
+    let state = {
+      currentView: 'setup',
+      answers: Array(questions.length).fill(null),
+      currentResult: null
+    };
+
+    function qs(id) { return document.getElementById(id); }
+
+    function showView(name) {
+      ['setupView','testView','resultView','savedView'].forEach(id => qs(id).classList.add('hidden'));
+      if (name === 'setup') qs('setupView').classList.remove('hidden');
+      if (name === 'test') qs('testView').classList.remove('hidden');
+      if (name === 'result') qs('resultView').classList.remove('hidden');
+      if (name === 'saved') qs('savedView').classList.remove('hidden');
+    }
+
+    function startTest() {
+      renderQuestions();
+      updateProgress();
+      showView('test');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function restartTest() {
+      state.answers = Array(questions.length).fill(null);
+      state.currentResult = null;
+      localStorage.removeItem('mbti_test_draft');
+      showView('setup');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function backHome() {
+      showView('setup');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function renderQuestions() {
+      const container = qs('questionsContainer');
+      container.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'question';
+        wrap.innerHTML = `
+          <div class="q-head">
+            <div class="q-index">${idx + 1}</div>
+            <div class="q-text">${q.text}</div>
+          </div>
+          <div class="scale" id="scale-${idx}">
+            ${[1,2,3,4,5].map(v => `
+              <label ${state.answers[idx] === v ? 'class="active"' : ''}>
+                <input type="radio" name="q${idx}" value="${v}" ${state.answers[idx] === v ? 'checked' : ''} onchange="setAnswer(${idx}, ${v})" />
+                <span>${['非常不符合','比较不符合','一半一半','比较符合','非常符合'][v-1]}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(wrap);
+      });
+    }
+
+    function setAnswer(index, value) {
+      state.answers[index] = value;
+      const scale = qs(`scale-${index}`);
+      [...scale.querySelectorAll('label')].forEach((el, i) => el.classList.toggle('active', i === value - 1));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const done = state.answers.filter(v => v !== null).length;
+      qs('progressText').textContent = `已完成 ${done} / ${questions.length}`;
+      qs('progressSub').textContent = done < questions.length ? '请按此刻真实状态作答，不要想“理想中的我”。' : '已全部作答，可以生成结果了。';
+      qs('progressBar').style.width = `${(done / questions.length) * 100}%`;
+    }
+
+    function saveDraft() {
+      const payload = {
+        name: qs('personName').value.trim(),
+        tag: qs('personTag').value.trim(),
+        answers: state.answers,
+        time: new Date().toISOString()
+      };
+      localStorage.setItem('mbti_test_draft', JSON.stringify(payload));
+      alert('草稿已保存在当前浏览器。');
+    }
+
+    function loadDraft() {
+      const raw = localStorage.getItem('mbti_test_draft');
+      if (!raw) return false;
+      try {
+        const data = JSON.parse(raw);
+        state.answers = Array.isArray(data.answers) ? data.answers : Array(questions.length).fill(null);
+        if (data.name) qs('personName').value = data.name;
+        if (data.tag) qs('personTag').value = data.tag;
+        return true;
+      } catch(e) {
+        return false;
+      }
+    }
+
+    function calcScores(answers) {
+      const dims = {
+        EI: {E:0, I:0, total:0},
+        SN: {S:0, N:0, total:0},
+        TF: {T:0, F:0, total:0},
+        JP: {J:0, P:0, total:0},
+      };
+      questions.forEach((q, idx) => {
+        const val = answers[idx];
+        if (!val) return;
+        dims[q.dim][q.side] += val;
+        dims[q.dim].total += val;
+      });
+      const result = {};
+      for (const dim of Object.keys(dims)) {
+        const d = dims[dim];
+        const a = Object.keys(d).filter(k => k !== 'total')[0];
+        const b = Object.keys(d).filter(k => k !== 'total')[1];
+        const sum = d[a] + d[b];
+        const percentA = sum ? Math.round((d[a] / sum) * 100) : 50;
+        const percentB = 100 - percentA;
+        const dominant = d[a] >= d[b] ? a : b;
+        const intensity = Math.abs(percentA - percentB);
+        result[dim] = {
+          left: a,
+          right: b,
+          scoreLeft: d[a],
+          scoreRight: d[b],
+          percentLeft: percentA,
+          percentRight: percentB,
+          dominant,
+          intensity
+        };
+      }
+      const type = `${result.EI.dominant}${result.SN.dominant}${result.TF.dominant}${result.JP.dominant}`;
+      return { dims: result, type };
+    }
+
+    function strengthLabel(intensity) {
+      if (intensity >= 22) return '倾向很明确';
+      if (intensity >= 12) return '倾向较清楚';
+      return '相对平衡';
+    }
+
+    function dimNarrative(dim, info) {
+      const d = info.dominant;
+      if (dim === 'EI') {
+        if (d === 'I') return '你更像从独处、内在整理、慢慢想明白中恢复能量。很多事情你不是没感觉，而是需要先在心里过一遍。';
+        return '你更像通过互动、说出来、在外部世界里跑动来获得能量。很多感觉也是在交流里慢慢确认的。';
+      }
+      if (dim === 'SN') {
+        if (d === 'S') return '你更看重现实成本、可执行步骤和具体细节，会先处理眼前问题，再谈更远的意义。';
+        return '你更容易被可能性、氛围、关系模式、另一种人生版本吸引，常会从当下联想到更远的故事。';
+      }
+      if (dim === 'TF') {
+        if (d === 'T') return '你更习惯先看合理性、逻辑和边界，很多时候会先想“怎么判断”和“怎么解决”。';
+        return '你更容易被关系、感受和人与人之间的状态牵动，会自然站到对方处境里想很多。';
+      }
+      if (dim === 'JP') {
+        if (d === 'J') return '你更偏向先定下来、给生活一点秩序和框架，拖着不定会比较消耗你。';
+        return '你更偏向保留余地、等状态到了再处理、边走边看，压力大时更容易延迟或临时处理。';
+      }
+      return '';
+    }
+
+    function buildDynamicReport(name, type, dims) {
+      const e = dims.EI.dominant, s = dims.SN.dominant, t = dims.TF.dominant, j = dims.JP.dominant;
+      const items = [];
+      if (e === 'I') items.push('你需要空间和自己的节奏，太密、太快、太高频的互动容易让你耗电。');
+      else items.push('你在互动里更容易恢复和确认自己，长期被隔离或没人回应会让你掉电。');
+      if (s === 'N') items.push('你很容易从一个细节联想到关系结构、人生版本和更深的意义。');
+      else items.push('你在生活里更强调现实可行、细节、步骤与眼前成本。');
+      if (t === 'F') items.push('你会自然去感受人与人之间的温度、委屈和隐形压力。');
+      else items.push('你会倾向先站在判断、结构和解决问题的角度看事情。');
+      if (j === 'P') items.push('压力大时你可能会延迟、拖着、等状态再处理，而不是立刻收口。');
+      else items.push('你倾向于尽快定下来，让事情进入更清楚的秩序。');
+      return items;
+    }
+
+    function buildStressAdvice(dims) {
+      const tips = [];
+      if (dims.EI.dominant === 'I') tips.push('低能量时，先给自己一点独处，不必逼自己立刻解释一切。');
+      else tips.push('低能量时，找一个低压力的人聊一点，比完全憋住更有效。');
+      if (dims.SN.dominant === 'N') tips.push('当你开始反复想“另一个可能的人生”时，记得把它拆成一个现实动作。');
+      else tips.push('当你太被眼前成本卡住时，记得抬头看看更远的方向。');
+      if (dims.TF.dominant === 'F') tips.push('别把理解别人自动变成替别人承担。');
+      else tips.push('别把讲道理当成唯一的安抚方式。');
+      if (dims.JP.dominant === 'P') tips.push('把“等状态再做”改成“先做 10 分钟”，会减少很多堆积压力。');
+      else tips.push('给自己留一点弹性，不是所有计划都要一开始就完美。');
+      return tips;
+    }
+
+    function buildRelationReport(dims) {
+      const parts = [];
+      if (dims.EI.dominant === 'I') parts.push('在关系里，你更容易先退回自己心里整理，所以别人可能会觉得你慢、冷或不好接近。');
+      else parts.push('在关系里，你更倾向通过互动确认情绪和关系温度。');
+      if (dims.TF.dominant === 'F') parts.push('你对“有没有被理解、有没有照顾到感受”会比较敏感，也容易替对方想很多。');
+      else parts.push('你更看重是否讲得通、边界是否清楚、问题能不能真正被处理。');
+      if (dims.JP.dominant === 'P') parts.push('压力一大时，你可能会延迟回应、拖着再说、等低压了再慢慢补回来。');
+      else parts.push('你通常更想尽快说清、定下来、让关系回到可控。');
+      return parts;
+    }
+
+    function finishTest() {
+      const incomplete = state.answers.findIndex(v => v === null);
+      if (incomplete !== -1) {
+        alert(`第 ${incomplete + 1} 题还没答完。\n如果你想先看结果，也可以先随手补一个最接近的选项。`);
+        return;
+      }
+      const calc = calcScores(state.answers);
+      const typeInfo = typeDescriptions[calc.type] || {title:'混合型结果', subtitle:'可继续观察', relation:'', stress:'', growth:''};
+      const name = qs('personName').value.trim() || '测试者';
+      const tag = qs('personTag').value.trim();
+      state.currentResult = {
+        name, tag,
+        answers: [...state.answers],
+        type: calc.type,
+        dims: calc.dims,
+        title: typeInfo.title,
+        subtitle: typeInfo.subtitle,
+        relation: typeInfo.relation,
+        stress: typeInfo.stress,
+        growth: typeInfo.growth,
+        dynamic: buildDynamicReport(name, calc.type, calc.dims),
+        relationAdvice: buildRelationReport(calc.dims),
+        stressAdvice: buildStressAdvice(calc.dims),
+        time: new Date().toISOString()
+      };
+      renderResult();
+      showView('result');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function renderResult() {
+      const r = state.currentResult;
+      qs('resultNameTag').textContent = `${r.name}${r.tag ? ' · ' + r.tag : ''}`;
+      qs('typeBadge').textContent = r.type;
+      qs('typeSubtitle').textContent = `${r.title}｜${r.subtitle}`;
+
+      const dimWrap = qs('dimensionWrap');
+      dimWrap.innerHTML = '';
+      const labels = {
+        EI: ['E 外向', 'I 内向'],
+        SN: ['S 实感', 'N 直觉'],
+        TF: ['T 思考', 'F 情感'],
+        JP: ['J 判断', 'P 感知']
+      };
+      for (const [dim, info] of Object.entries(r.dims)) {
+        const leftPercent = info.left === info.dominant ? Math.max(info.percentLeft, 100 - info.percentRight) : info.percentLeft;
+        const leftVal = info.percentLeft;
+        const rightVal = info.percentRight;
+        const el = document.createElement('div');
+        el.className = 'dim';
+        el.innerHTML = `
+          <div class="flex space">
+            <strong>${labels[dim][0]} ｜ ${labels[dim][1]}</strong>
+            <span class="small">${strengthLabel(info.intensity)}</span>
+          </div>
+          <div class="dim-bar">
+            <div class="left" style="width:${leftVal}%;"></div>
+            <div class="right" style="width:${rightVal}%;"></div>
+          </div>
+          <div class="flex space small">
+            <span>${info.left} ${leftVal}%</span>
+            <span>${info.right} ${rightVal}%</span>
+          </div>
+          <p style="margin:10px 0 0;">${dimNarrative(dim, info)}</p>
+        `;
+        dimWrap.appendChild(el);
+      }
+
+      qs('reportMain').innerHTML = `
+        <h2>详细报告</h2>
+        <div class="report-section">
+          <h3>一、总体画像</h3>
+          <p><strong>${r.name}</strong> 当前测出来更接近 <strong>${r.type} · ${r.title}</strong>。这不是一句标签，而是你此刻在生活里最习惯的能量获取方式、看世界方式、决策方式与处理节奏的组合。</p>
+          <ul>${r.dynamic.map(t => `<li>${t}</li>`).join('')}</ul>
+        </div>
+        <div class="report-section">
+          <h3>二、关系里的样子</h3>
+          <ul>${r.relationAdvice.map(t => `<li>${t}</li>`).join('')}</ul>
+          <p><strong>类型补充：</strong>${r.relation}</p>
+        </div>
+        <div class="report-section">
+          <h3>三、压力下的表现</h3>
+          <p>${r.stress}</p>
+          <ul>${r.stressAdvice.map(t => `<li>${t}</li>`).join('')}</ul>
+        </div>
+      `;
+
+      qs('reportGrowth').innerHTML = `
+        <h2>成长建议</h2>
+        <div class="report-section">
+          <h3>一、你最值得保留的优势</h3>
+          <ul>
+            <li>你不是一张空白纸，而是有自己稳定节奏与信息处理风格的人。</li>
+            <li>你对生活的关注点和回应方式，往往能准确反映出你真正的能量分布。</li>
+            <li>当你看清自己“到底在哪一边更用力”时，很多关系和生活误会都会少一些。</li>
+          </ul>
+        </div>
+        <div class="report-section">
+          <h3>二、你此刻最需要练的</h3>
+          <p>${r.growth}</p>
+          <ul>
+            <li>不是一味变成另一种人格，而是在你本来的基础上，把短板练成可用的能力。</li>
+            <li>如果你偏 I：练一点更早表达。偏 E：练一点独处整理。</li>
+            <li>偏 N：把远方拆成步骤。偏 S：给自己一点想象与弹性。</li>
+            <li>偏 F：理解别人时别丢自己。偏 T：讲道理时别忘记人。</li>
+            <li>偏 P：学会少量稳定推进。偏 J：学会保留一点余地。</li>
+          </ul>
+        </div>
+        <div class="report-section">
+          <h3>三、适合复测的时间</h3>
+          <p>建议你在明显的生活阶段变化后重新测一次，例如：工作节奏变化、旅行后、关系状态变化后、长期睡眠改善后。这样更能看出“状态变化”与“底层风格”的差别。</p>
+        </div>
+      `;
+
+      renderCompare();
+    }
+
+    function getSavedResults() {
+      try {
+        return JSON.parse(localStorage.getItem('mbti_saved_results') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setSavedResults(list) {
+      localStorage.setItem('mbti_saved_results', JSON.stringify(list));
+    }
+
+    function saveCurrentResult() {
+      if (!state.currentResult) return;
+      const list = getSavedResults();
+      list.unshift({ id: Date.now() + '_' + Math.random().toString(16).slice(2), ...state.currentResult });
+      setSavedResults(list);
+      alert('已保存当前结果。');
+      renderCompare();
+    }
+
+    function renderCompare() {
+      const list = getSavedResults();
+      const area = qs('compareContent');
+      if (list.length < 2) {
+        area.innerHTML = '当前可对照结果不足 2 份。';
+        return;
+      }
+      const [a,b] = list;
+      const rows = ['EI','SN','TF','JP'].map(dim => {
+        const ad = a.dims[dim], bd = b.dims[dim];
+        return `<tr><th>${dim}</th><td>${a.name}：${ad.dominant}（${ad.intensity}）</td><td>${b.name}：${bd.dominant}（${bd.intensity}）</td></tr>`;
+      }).join('');
+      const compareNotes = [];
+      if (a.type === b.type) compareNotes.push(`两人的整体类型都是 ${a.type}，说明底层风格有明显共鸣。`);
+      else compareNotes.push(`两人的整体类型不同，说明相处中更需要翻译彼此的节奏，而不是假设“你应该跟我一样”。`);
+      if (a.dims.EI.dominant !== b.dims.EI.dominant) compareNotes.push('在能量恢复方式上不同：一个靠独处，一个靠互动。这里最容易出现“你为什么不说 / 你为什么老要说”的错位。');
+      if (a.dims.TF.dominant !== b.dims.TF.dominant) compareNotes.push('在决策风格上不同：一个更讲道理，一个更看感受。冲突里最容易出现“你太冷 / 你太感情用事”的互相误读。');
+      if (a.dims.JP.dominant !== b.dims.JP.dominant) compareNotes.push('在节奏上不同：一个更想定下来，一个更喜欢保留余地。关系里最容易卡在“你太拖 / 你太逼”上。');
+      area.innerHTML = `
+        <div class="compare-box">
+          <p><strong>对照对象：</strong>${a.name}${a.tag ? '（' + a.tag + '）' : ''} vs ${b.name}${b.tag ? '（' + b.tag + '）' : ''}</p>
+          <table class="table-like">
+            <thead><tr><th>维度</th><th>${a.name}</th><th>${b.name}</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="margin-top:10px;">
+            ${compareNotes.map(t => `<div class="pill">${t}</div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function showSaved() {
+      const list = getSavedResults();
+      const box = qs('savedList');
+      if (!list.length) {
+        box.innerHTML = '<div class="saved-item">还没有保存过结果。</div>';
+      } else {
+        box.innerHTML = list.map(item => `
+          <div class="saved-item">
+            <div class="flex space">
+              <div>
+                <strong>${item.name}</strong> ${item.tag ? `<span class="pill">${item.tag}</span>` : ''}
+                <div class="small">${new Date(item.time).toLocaleString()} · ${item.type} · ${item.title}</div>
+              </div>
+              <div class="actions">
+                <button class="btn soft" onclick="loadSaved('${item.id}')">查看</button>
+                <button class="btn ghost" onclick="copySavedLink('${item.id}')">复制链接</button>
+                <button class="btn warn" onclick="deleteSaved('${item.id}')">删除</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      showView('saved');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function deleteSaved(id) {
+      const list = getSavedResults().filter(item => item.id !== id);
+      setSavedResults(list);
+      showSaved();
+    }
+
+    function clearAllSaved() {
+      if (!confirm('确定清空全部已保存结果吗？')) return;
+      setSavedResults([]);
+      showSaved();
+    }
+
+    function loadSaved(id) {
+      const item = getSavedResults().find(x => x.id === id);
+      if (!item) return;
+      state.currentResult = item;
+      renderResult();
+      showView('result');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function copyResultLink() {
+      if (!state.currentResult) return;
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+        name: state.currentResult.name,
+        tag: state.currentResult.tag,
+        answers: state.currentResult.answers
+      }))));
+      const url = `${location.origin}${location.pathname}#result=${payload}`;
+      navigator.clipboard.writeText(url).then(() => alert('结果链接已复制。\n如果把这个网页部署到可访问网址，对方点开就能看到同样结果。'));
+    }
+
+    function copySavedLink(id) {
+      const item = getSavedResults().find(x => x.id === id);
+      if (!item) return;
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ name: item.name, tag: item.tag, answers: item.answers }))));
+      const url = `${location.origin}${location.pathname}#result=${payload}`;
+      navigator.clipboard.writeText(url).then(() => alert('结果链接已复制。\n注意：要让别人访问，需要把这个 HTML 部署到公开网址。'));
+    }
+
+    function loadFromHash() {
+      const hash = location.hash || '';
+      if (!hash.startsWith('#result=')) {
+        alert('当前地址里没有可读取的结果参数。');
+        return;
+      }
+      try {
+        const encoded = hash.replace('#result=','');
+        const data = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+        qs('personName').value = data.name || '';
+        qs('personTag').value = data.tag || '';
+        state.answers = data.answers || Array(questions.length).fill(null);
+        const calc = calcScores(state.answers);
+        const typeInfo = typeDescriptions[calc.type] || {title:'混合型结果', subtitle:'可继续观察', relation:'', stress:'', growth:''};
+        state.currentResult = {
+          name: data.name || '测试者',
+          tag: data.tag || '',
+          answers: [...state.answers],
+          type: calc.type,
+          dims: calc.dims,
+          title: typeInfo.title,
+          subtitle: typeInfo.subtitle,
+          relation: typeInfo.relation,
+          stress: typeInfo.stress,
+          growth: typeInfo.growth,
+          dynamic: buildDynamicReport(data.name || '测试者', calc.type, calc.dims),
+          relationAdvice: buildRelationReport(calc.dims),
+          stressAdvice: buildStressAdvice(calc.dims),
+          time: new Date().toISOString()
+        };
+        renderResult();
+        showView('result');
+      } catch (e) {
+        alert('读取结果失败，链接内容可能损坏。');
+      }
+    }
+
+    // init
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDraft();
+      if (location.hash.startsWith('#result=')) {
+        loadFromHash();
+      }
+    });
+  </script>
+</body>
+</html>
